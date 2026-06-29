@@ -1,7 +1,7 @@
 name: Build wheels
 
 on:
-  # Only build wheels on tagged releases and manual triggers
+  # Build wheels for releases, version tags, manual triggers, or explicit commit-message triggers
   push:
     # Always build on version tags
     tags: [ 'v*' ]
@@ -47,9 +47,6 @@ jobs:
         elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
           SHOULD_BUILD="true"
           BUILD_REASON="Manual trigger: ${{ inputs.build_reason }}"
-        elif [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
-          SHOULD_BUILD="true"
-          BUILD_REASON="Scheduled weekly build"
         elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
           # Check commit message for [wheel build] trigger
           if git log -1 --pretty=%B | grep -q '\[wheel build\]'; then
@@ -221,6 +218,5 @@ jobs:
         echo "- ✅ GitHub releases"
         echo "- ✅ Manual triggers (workflow_dispatch)"
         echo "- ✅ Commit messages containing [wheel build]"
-        echo "- ✅ Weekly scheduled builds (testing)"
         echo ""
         echo "This saves ~80% of CI resources compared to building on every push."

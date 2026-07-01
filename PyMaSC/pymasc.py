@@ -8,7 +8,7 @@ import argparse
 import logging
 import sys
 from pathlib import Path
-from typing import List, Optional, Tuple, cast
+from typing import List, Optional, Tuple
 from itertools import zip_longest
 
 from . import entrypoint, logging_version
@@ -129,7 +129,6 @@ def main() -> None:
 
         for handler in calc_handlers:
             handler.set_mappability_handler(mappability_handler)
-    config = cast(PyMaSCConfig, config)
 
     #
     logger.info("Calculate cross-correlation between 0 to {} base shift "
@@ -201,9 +200,10 @@ def set_readlen(args: argparse.Namespace, calc_handlers: List[CalcHandler]) -> i
         Handlers that fail read length setting are removed from the list
     """
     if args.read_length is not None:
+        read_length = int(args.read_length)
         for handler in calc_handlers:
-            handler.read_len = args.read_length
-        return args.read_length
+            handler.read_len = read_length
+        return read_length
 
     # Estimate read length from data
     logger.info("Check read length: Get {} from read length distribution".format(args.readlen_estimator.lower()))

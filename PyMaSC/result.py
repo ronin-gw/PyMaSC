@@ -18,7 +18,8 @@ import numpy.typing as npt
 
 from .interfaces.result import (
     CorrelationResultModel,
-    ChromResult, NCCResultModel, MSCCResultModel, BothChromResultModel,
+    ChromResult as ChromResult,
+    NCCResultModel, MSCCResultModel, BothChromResultModel,
     GenomeWideResultModel, NCCGenomeWideResultModel, MSCCGenomeWideResultModel, BothGenomeWideResultModel
 )
 from PyMaSC.utils.calc import npcalc_with_logging_warn

@@ -8,7 +8,7 @@ Key components:
 - create_calculator: Factory function for calculator creation
 """
 import logging
-from typing import Optional, Any, Tuple, cast
+from typing import Optional, Any, Tuple
 from multiprocessing.synchronize import Lock
 
 from PyMaSC.result import BothChromResult, BothGenomeWideResult
@@ -240,7 +240,6 @@ def _create_bitarray_calculator(
     if mappability_configured(config):
         bwfeeder = BigWigReader(config.mappability_path)
 
-    config = cast(PyMaSCConfig, config)
     assert config.read_length is not None, "Read length must be set for BitArray calculator"
 
     calculator = CCBitArrayCalculator(

@@ -238,7 +238,7 @@ class MappabilityHandler(MappableLengthCalculator):
 
     def _read_mappability_stats(self) -> Dict[str, Any]:
         with open(self.map_path) as f:
-            stats = json.load(f)
+            stats: Dict[str, Any] = json.load(f)
 
         for k in ("max_shift", "__whole__", "references"):
             if k not in stats:

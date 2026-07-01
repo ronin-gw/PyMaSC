@@ -3,7 +3,7 @@
 Reads and parses PyMaSC statistics files containing analysis results.
 """
 import logging
-from typing import Dict, Union, Literal
+from typing import Dict, Union, Literal, cast
 from pathlib import Path
 
 from PyMaSC.utils.output import catch_IOError
@@ -67,7 +67,7 @@ def _parse_value(value_str: str, field_name: str, target_type: type) -> Union[st
         return 'nan'
 
     try:
-        return target_type(value_str)
+        return cast(Union[str, int, float], target_type(value_str))
     except (ValueError, TypeError) as e:
         logger.warning(f"Failed to parse value '{value_str}' for field '{field_name}': {e}")
         return 'nan'
@@ -83,8 +83,8 @@ def _get_field_type(field_name: str, dataclass_type: type) -> type:
             # For nanint/nanfloat, get the non-literal type (int/float)
             for arg in annotation.__args__:
                 if arg is not type(None) and not (hasattr(arg, '__origin__') and arg.__origin__ is Literal):
-                    return arg
-        return annotation
+                    return cast(type, arg)
+        return cast(type, annotation)
     return str
 
 
@@ -93,7 +93,7 @@ def _is_nanfield(field_name: str, dataclass_type: type) -> bool:
     annotations = dataclass_type.__annotations__
     if field_name in annotations:
         annotation = annotations[field_name]
-        return annotation == nanint or annotation == nanfloat
+        return bool(annotation == nanint or annotation == nanfloat)
     return False
 
 

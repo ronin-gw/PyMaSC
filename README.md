@@ -89,7 +89,7 @@ cross-correlation.
            [--skip-ncc]
            [--skip-plots]
            [-r READ_LENGTH]
-           [--estimation-type {MEAN,MEDIAN,MODE,MIN,MAX}]
+           [--readlen-estimator {MEAN,MEDIAN,MODE,MIN,MAX}]
            [-l LIBRARY_LENGTH]
            [-m REGION_FILE]
            [--mappability-stats MAPPABILITY_STATS]

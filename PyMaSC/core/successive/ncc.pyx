@@ -50,7 +50,7 @@ cdef class NaiveCCCalculator(object):
 
     Note:
         Result data (forward/reverse sums, NCCResult objects) are stored internally
-        and accessed via get_genome_wide_result() method.
+        and accessed via get_whole_result() method.
     """
     cdef readonly:
         int64 max_shift

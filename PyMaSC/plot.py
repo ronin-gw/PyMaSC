@@ -153,7 +153,7 @@ def main() -> None:
     1. Parse and validate command-line arguments
     2. Load statistics and data tables
     3. Filter chromosomes based on user criteria
-    4. Create StatisticsResult object from loaded data
+    4. Build a GenomeWideResult and compute GenomeWideStats from the loaded data
     5. Generate output files and plots
 
     The workflow recreates PyMaSC analysis results from pre-calculated
@@ -266,7 +266,7 @@ def _prepare_stats(args: argparse.Namespace) -> OutputStats:
         args: Argument namespace to update with loaded statistics
 
     Returns:
-        Read length value from statistics file
+        OutputStats: Loaded statistics object (read length, library length, name, etc.)
 
     Raises:
         SystemExit: If statistics file cannot be loaded or required values are missing
@@ -300,15 +300,15 @@ def _load_tables(
 
     Args:
         args: Parsed command-line arguments specifying input files
+        references: Common reference (chromosome) set to intersect tables against
 
     Returns:
         Tuple containing:
-        - cc_table: Cross-correlation data by chromosome
-        - ref2genomelen: Chromosome lengths dictionary
-        - masc_table: MSCC data by chromosome
-        - ref2mappable_len: Mappable lengths dictionary
-        - references: Common chromosome names across all tables
-        - read_count_dicts: Tuple of forward/reverse read count dictionaries
+        - cc: Cross-correlation data by chromosome (or None)
+        - masc: MSCC data by chromosome (or None)
+        - nread: Read count data
+        - references: Sorted common chromosome names across all tables
+        - ref2mappable_len: Mappable lengths dictionary (or None)
 
     Raises:
         SystemExit: If table loading fails or chromosome names are incompatible

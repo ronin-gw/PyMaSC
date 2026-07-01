@@ -55,7 +55,7 @@ def _feed_pdf_page(pp: Any) -> None:
 
 @catch_IOError(logger)
 def plot_figures(outfile: os.PathLike[str], stats: GenomeWideStats) -> None:
-    """Generate all PyMaSC plots and save to PDF file using new StatisticsResult interface.
+    """Generate all PyMaSC plots and save to PDF file.
 
     Creates a multi-page PDF containing all relevant plots based on the
     analysis results. Includes naive cross-correlation, MSCC, and comparison
@@ -63,7 +63,7 @@ def plot_figures(outfile: os.PathLike[str], stats: GenomeWideStats) -> None:
 
     Args:
         outfile: Output PDF file path
-        stats_result: StatisticsResult object containing analysis results
+        stats: GenomeWideStats object containing analysis results
     """
     outfile_path = Path(outfile)
     logger.info("Output '{}'".format(outfile_path))
@@ -172,7 +172,7 @@ def plot_naive_cc(
     name: Optional[str] = None,
     xlim: Optional[Tuple[int, Any]] = None
 ) -> None:
-    """Plot naive cross-correlation results using new StatisticsResult interface.
+    """Plot naive cross-correlation results.
 
     Creates a comprehensive plot of naive cross-correlation showing:
     - Cross-correlation curve across all shift distances
@@ -181,7 +181,7 @@ def plot_naive_cc(
     - Statistical significance indicators
 
     Args:
-        stats_result: StatisticsResult object containing analysis results
+        whole_stat: WholeGenomeStats object containing analysis results
         name: Sample name for plot title
         xlim: X-axis limits (optional)
     """
@@ -265,13 +265,14 @@ def plot_naive_cc_just(
     est_lib_len: Optional[int],
     name: Optional[str] = None
 ) -> bool:
-    """Plot zoomed naive cross-correlation around fragment length peak using new StatisticsResult interface.
+    """Plot zoomed naive cross-correlation around fragment length peak.
 
     Creates a focused plot showing the cross-correlation peak region
     with detailed annotations for fragment length estimation.
 
     Args:
-        stats_result: StatisticsResult object containing analysis results
+        stats: WholeGenomeStats object containing analysis results
+        est_lib_len: Estimated library length used to bound the zoom window
         name: Sample name for plot title
 
     Returns:
@@ -296,16 +297,16 @@ def plot_masc(
     masc_stats: Optional[WholeGenomeStats[MSCCStats]],
     name: Optional[str] = None
 ) -> None:
-    """Plot mappability-sensitive cross-correlation (MSCC) results using new StatisticsResult interface.
+    """Plot mappability-sensitive cross-correlation (MSCC) results.
 
     Creates comprehensive MSCC plots showing:
     - MSCC curve with mappability correction
     - Library length estimation with confidence intervals
-    - Comparison with naive cross-correlation
+    - Smoothed MSCC curve
     - Quality metrics specific to MSCC analysis
 
     Args:
-        stats_result: StatisticsResult object containing analysis results
+        masc_stats: WholeGenomeStats object containing MSCC analysis results
         name: Sample name for plot title
     """
     title = "MSCC and Library Length Estimation"
@@ -363,14 +364,14 @@ def plot_masc(
 
 
 def plot_ncc_vs_masc(pp: PdfPages, stats: GenomeWideStats, name: str) -> None:
-    """Generate comparison plots between NCC and MSCC using new StatisticsResult interface.
+    """Generate comparison plots between NCC and MSCC.
 
     Creates side-by-side comparison plots for each chromosome showing
     differences between naive cross-correlation and MSCC results.
 
     Args:
         pp: PdfPages object for multi-page PDF output
-        stats_result: StatisticsResult object containing analysis results
+        stats: GenomeWideStats object containing analysis results
         name: Sample name for plot titles
     """
     title = "{} Cross-Correlation"
@@ -398,13 +399,14 @@ def _plot_ncc_vs_masc(
     masc_stats: Optional[ChromosomeStats[MSCCStats]],
     title: str
 ) -> None:
-    """Create individual NCC vs MSCC comparison plot using new UnifiedStats interface.
+    """Create individual NCC vs MSCC comparison plot.
 
     Generates a single comparison plot showing both NCC and MSCC
     curves for a specific chromosome or genome-wide data.
 
     Args:
-        stats: UnifiedStats object containing correlation data
+        cc_stats: ChromosomeStats with NCC data, or None
+        masc_stats: ChromosomeStats with MSCC data, or None
         title: Plot title
 
     Returns:

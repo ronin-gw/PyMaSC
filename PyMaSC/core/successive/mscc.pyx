@@ -54,7 +54,7 @@ cdef class MSCCCalculator(object):
 
     Note:
         Result data (forward/reverse sums, mappable lengths, MSCCResult objects) are stored internally
-        and accessed via get_genome_wide_result() method.
+        and accessed via get_whole_result() method.
     """
     cdef readonly:
         int64 max_shift

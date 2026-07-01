@@ -1,12 +1,11 @@
-"""Factory pattern implementations for PyMaSC calculators and workers.
+"""Factory pattern implementations for PyMaSC calculators.
 
-Provides factory functions for creating calculator and worker instances
+Provides factory functions for creating calculator instances
 with appropriate configurations.
 
 Key components:
 - CompositeCalculator: Combines NCC and MSCC calculations
 - create_calculator: Factory function for calculator creation
-- create_worker: Factory function for worker creation
 """
 import logging
 from typing import Optional, Any, Tuple, cast

@@ -113,7 +113,8 @@ class CCBitArrayCalculator(BothCalculatorModel):
         """Get the genome-wide NCC and MSCC calculation results.
 
         Returns:
-            BothGenomeWideResult: Complete results for all chromosomes including
-                per-chromosome NCCResult and MSCCResult objects and genome-wide statistics.
+            GenomeWideResult: Genome-wide results for all chromosomes; the
+                concrete result type depends on whether NCC-only, MSCC-only,
+                or both result sets are present.
         """
         ...

@@ -6,7 +6,7 @@ from BAM files used in PyMaSC cross-correlation analysis. It supports multiple
 estimation methods and handles various edge cases in sequencing data.
 
 Key functionality:
-- Multiple estimation methods (mean, median, mode)
+- Multiple estimation methods (mean, median, mode, min, max)
 - Quality filtering and duplicate handling
 - Progress reporting for large files
 - Efficient processing of BAM file data

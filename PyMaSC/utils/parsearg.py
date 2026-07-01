@@ -393,7 +393,7 @@ def get_plot_parser() -> argparse.ArgumentParser:
     input_args = parser.add_argument_group("Input alignment file arguments")
     input_args.add_argument(
         "statfile", nargs='?', type=Path,
-        help="A base path to the statistic files (*_stats.tab, *_cc.tab and *_masc.tab) "
+        help="A base path to the statistic files (*_stats.tab, *_cc.tab and *_mscc.tab) "
              "to plot figures."
     )
     input_args.add_argument(
@@ -406,7 +406,7 @@ def get_plot_parser() -> argparse.ArgumentParser:
     )
     input_args.add_argument(
         "--masc", type=Path,
-        help="For specifying path to a mappability sensitive cross-correlation file (*_stats.tab) separately."
+        help="For specifying path to a mappability sensitive cross-correlation file (*_mscc.tab) separately."
     )
     input_args.add_argument(
         "--nreads", type=Path,

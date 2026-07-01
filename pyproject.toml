@@ -201,7 +201,6 @@ module = [
     "PyMaSC.pymasc",
     "PyMaSC.plot",
     "PyMaSC.calcmappablelen",
-    "PyMaSC.core.ccresult",
     "PyMaSC.handler.mappability",
     "PyMaSC.output.*",
     "PyMaSC.utils.*"
@@ -213,11 +212,8 @@ check_untyped_defs = false
 [[tool.mypy.overrides]]
 module = [
     "PyMaSC.core.*",
-    "PyMaSC.services.*",
-    "PyMaSC.handler.base",
     "PyMaSC.handler.calc",
-    "PyMaSC.handler.simplified",
-    "PyMaSC.handler.service_adapter"
+    "PyMaSC.handler.factory"
 ]
 disallow_untyped_defs = true
 check_untyped_defs = true

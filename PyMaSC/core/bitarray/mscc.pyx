@@ -450,8 +450,9 @@ cdef class CCBitArrayCalculator(object):
         """Get the genome-wide NCC and MSCC calculation results.
 
         Returns:
-            MSCCGenomeWideResult: Complete results for all chromosomes including
-                per-chromosome MSCCResult objects and genome-wide statistics.
+            Union[NCCGenomeWideResult, MSCCGenomeWideResult, BothGenomeWideResult]:
+                Genome-wide results for all chromosomes; the concrete type depends on
+                whether NCC-only, MSCC-only, or both result sets are present.
         """
         if not self.ref2mscc_result:
             assert self.ref2ncc_result, \

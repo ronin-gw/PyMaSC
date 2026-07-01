@@ -228,19 +228,19 @@ def set_readlen(args: argparse.Namespace, calc_handlers: List[CalcHandler]) -> i
 
 
 def run_calculation(config: PyMaSCConfig, handler: CalcHandler, output_basename: Path) -> Optional[GenomeWideStats]:
-    """Execute cross-correlation calculation for a single file using new statistics system.
+    """Execute cross-correlation calculation for a single file.
 
-    Runs the main calculation workflow and creates a result handler
-    with the computed cross-correlation data using the new StatisticsResult
-    class and UnifiedStats system, bypassing legacy compatibility layers.
+    Runs the main calculation workflow and builds a ``GenomeWideStats``
+    object from the computed cross-correlation data via
+    ``make_genome_wide_stat()``.
 
     Args:
-        args: Parsed command-line arguments
+        config: PyMaSCConfig with calculation/statistics settings
         handler: Calculation handler for the input file
         output_basename: Base path for output files
 
     Returns:
-        StatisticsResult object containing calculation results, or None if failed
+        GenomeWideStats object containing calculation results, or None if failed
     """
     logger.info("Process {}".format(handler.path))
 
@@ -263,16 +263,15 @@ def run_calculation(config: PyMaSCConfig, handler: CalcHandler, output_basename:
 
 
 def output_results(args: argparse.Namespace, output_basename: Path, result: Optional[GenomeWideStats]) -> None:
-    """Generate all output files and plots from calculation results using new statistics system.
+    """Generate all output files and plots from calculation results.
 
     Creates statistics files, data tables, and plots based on the
-    calculation results using the new StatisticsResult interface directly.
-    All output modules have been updated to work with StatisticsResult.
+    calculation results held in the ``GenomeWideStats`` object.
 
     Args:
         args: Parsed command-line arguments
         output_basename: Base path for output files
-        result_handler: StatisticsResult object containing calculation results
+        result: GenomeWideStats object containing calculation results
     """
     if result is None:
         return

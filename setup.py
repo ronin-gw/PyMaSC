@@ -155,8 +155,6 @@ class BuildExtCommand(build_ext.build_ext):
 
         # Define the modules that need versioned C files
         core_modules = [
-            "PyMaSC/reader/bx/bbi_file",
-            "PyMaSC/reader/bx/bigwig_file",
             "PyMaSC/reader/bigwig",
             "PyMaSC/core/mappability",
             "PyMaSC/core/successive/ncc",

@@ -48,18 +48,18 @@ def load_cc_table(path: PathLike[str]) -> CCData:
         path: Path to the CC table file
 
     Returns:
-        Tuple of (whole_genome_cc, chromosome_cc_dict) where:
-        - whole_genome_cc: numpy array of genome-wide cross-correlation values
-        - chromosome_cc_dict: dictionary mapping chromosome names to their CC arrays
+        CCData with attributes:
+        - whole: numpy array of genome-wide cross-correlation values
+        - chrom: dictionary mapping chromosome names to their CC arrays
 
     Raises:
         IOError: If file cannot be read
         ValueError: If required 'whole' column is missing
 
     Example:
-        >>> whole_cc, chrom_cc = load_ncc_table('results_cc.tab')
-        >>> print(f"Max correlation: {whole_cc.max()}")
-        >>> print(f"Chromosomes: {list(chrom_cc.keys())}")
+        >>> data = load_cc_table('results_cc.tab')
+        >>> print(f"Max correlation: {data.whole.max()}")
+        >>> print(f"Chromosomes: {list(data.chrom.keys())}")
     """
     with TableIO(path, 'r') as tab:
         table = tab.read(float)
@@ -88,16 +88,16 @@ def load_nreads_table(path: PathLike[str]) -> NreadData:
         path: Path to the nreads table file
 
     Returns:
-        Tuple of (forward_sum, reverse_sum, mappable_forward, mappable_reverse):
+        NreadData with attributes:
         - forward_sum: Total forward reads by chromosome
         - reverse_sum: Total reverse reads by chromosome
         - mappable_forward: Forward reads by shift and chromosome
         - mappable_reverse: Reverse reads by shift and chromosome
 
     Example:
-        >>> fw_sum, rv_sum, fw_map, rv_map = load_nreads_table('results_nreads.tab')
-        >>> print(f"Total forward reads: {fw_sum.get('whole', 0)}")
-        >>> print(f"Chr1 mappable forward at shift 0: {fw_map['chr1'][0]}")
+        >>> data = load_nreads_table('results_nreads.tab')
+        >>> print(f"Total forward reads: {data.forward_sum.get('whole', 0)}")
+        >>> print(f"Chr1 mappable forward at shift 0: {data.mappable_forward['chr1'][0]}")
     """
     logger.info(f"Loading nreads table from '{path}'")
 

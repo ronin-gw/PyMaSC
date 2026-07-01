@@ -178,13 +178,13 @@ def _output_cctable(
     suffix: str,
     target_attr: Union[Literal['ncc'], Literal['mscc']]
 ) -> None:
-    """Output cross-correlation tables using new StatisticsResult interface.
+    """Output cross-correlation tables from genome-wide statistics.
 
     Args:
         outfile: Base output file path
-        stats_result: StatisticsResult object containing data
+        stats: GenomeWideStats object containing data
         suffix: File suffix to append
-        target_attr: Attribute name ('cc' or 'mscc') to extract
+        target_attr: Attribute name ('ncc' or 'mscc') to extract
     """
     outfile_path = Path(outfile)
     # Create: /path/to/file.ext -> /path/to/file_cc.tab or /path/to/file_mscc.tab
@@ -367,11 +367,11 @@ def load_nreads_table(path: os.PathLike[str]) -> Tuple[Dict[str, int], Dict[str,
 
 @catch_IOError(logger)
 def output_nreads_table(outfile: os.PathLike[str], stats: GenomeWideStats) -> None:
-    """Output read count table from analysis results using new StatisticsResult interface.
+    """Output read count table from genome-wide statistics.
 
     Args:
         outfile: Base output file path
-        stats_result: StatisticsResult object containing read count data
+        stats: GenomeWideStats object containing read count data
     """
     outfile_path = Path(outfile)
     # Create: /path/to/file.ext -> /path/to/file_nreads.tab

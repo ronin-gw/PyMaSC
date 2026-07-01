@@ -4,9 +4,13 @@ Provides worker processes for cross-correlation calculations.
 
 Key components:
 - BaseWorker: Abstract base class with common worker functionality
-- ReadProcessor: Protocol for read processing logic
-- CalcWorker: Worker implementation using strategy pattern
-- Result collectors for different calculation types
+- ReadProcessor: Concrete read processor (from PyMaSC.handler.read) combining
+  read filtering and calculator feeding
+- CalcWorker: Worker implementation using factory-based delegation
+  (create_calculator() from PyMaSC.handler.factory and create_read_processor()
+  from PyMaSC.handler.read)
+- Empty-result construction (EmptyResult subclasses from PyMaSC.result) for
+  chromosomes with no reads
 """
 import logging
 import os
@@ -160,11 +164,11 @@ class BaseWorker(Process, ABC):
 
 
 class CalcWorker(BaseWorker):
-    """Unified worker implementation using strategy pattern.
+    """Unified worker implementation using factory-based delegation.
 
     This single worker class replaces all the specific worker classes
-    by using the strategy pattern to delegate algorithm-specific logic
-    to the appropriate calculator and processor implementations.
+    by delegating algorithm-specific logic to create_calculator() from
+    PyMaSC.handler.factory and create_read_processor() from PyMaSC.handler.read.
 
     This eliminates code duplication and provides a consistent interface
     for all calculation types while maintaining flexibility.

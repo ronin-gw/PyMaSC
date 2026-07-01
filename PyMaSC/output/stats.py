@@ -46,7 +46,7 @@ def _none2nan(value: Union[T, None]) -> Union[T, Literal["nan"]]:
 
 @catch_IOError(logger)
 def output_stats(outfile: os.PathLike[str], stats_result: GenomeWideStats) -> None:
-    """Output comprehensive statistics to tab-delimited file using new StatisticsResult interface.
+    """Output comprehensive statistics to tab-delimited file.
 
     Generates a complete statistics file containing all analysis metrics
     including read counts, cross-correlation values, quality metrics,
@@ -54,7 +54,7 @@ def output_stats(outfile: os.PathLike[str], stats_result: GenomeWideStats) -> No
 
     Args:
         outfile: Base output file path (suffix will be added)
-        stats_result: StatisticsResult object containing analysis results
+        stats_result: GenomeWideStats object containing analysis results
     """
     outfile_path = Path(outfile)
     outfile_with_suffix = str(outfile_path) + STATSFILE_SUFFIX

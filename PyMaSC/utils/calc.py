@@ -177,8 +177,7 @@ def merge_correlations(
 ) -> Tuple[npt.NDArray[np.float64], npt.NDArray[np.float64], npt.NDArray[np.float64]]:
     """Merge cross-correlation results using Fisher z-transformation.
 
-    This method replicates the exact behavior of CCResult._merge_cc(),
-    combining per-chromosome correlations into genome-wide profiles with
+    Combines per-chromosome correlations into genome-wide profiles with
     confidence intervals.
 
     Mathematical Process:

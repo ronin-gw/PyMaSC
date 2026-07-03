@@ -238,10 +238,10 @@ jobs:
         find PyMaSC -name "*_[0-9][0-9].c" -o -name "*_[0-9][0-9][0-9].c" | sort
 
     - name: Build wheels
-      uses: pypa/cibuildwheel@v2.21.2
+      uses: pypa/cibuildwheel@v3.4.1
       env:
         CIBW_BUILD: cp38-* cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*
-        CIBW_SKIP: "*-win32 *-manylinux_i686 pp*"
+        CIBW_SKIP: "*-win32 *-win_amd64 *-manylinux_i686 *-musllinux_* pp*"
 
         CIBW_BEFORE_BUILD: >
           pip install setuptools wheel &&

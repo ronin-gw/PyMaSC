@@ -1,5 +1,6 @@
 # flake8: noqa: F401
 """Test basic module imports to ensure all Cython extensions load correctly."""
+import re
 
 
 class TestBasicImports:
@@ -60,11 +61,7 @@ class TestVersionInfo:
     def test_version_format(self):
         """Test that version follows expected format."""
         import PyMaSC
-        # Should be semantic versioning like "0.3.1"
-        parts = PyMaSC.VERSION.split('.')
-        assert len(parts) >= 2
-        for part in parts:
-            assert part.isdigit()
+        assert re.match(r'^\d+\.\d+\.\d+(?:rc\d+)?$', PyMaSC.VERSION)
 
 
 class TestCriticalFunctionality:

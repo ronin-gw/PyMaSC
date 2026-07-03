@@ -1,0 +1,78 @@
+name: Publish to TestPyPI
+
+# Manual verification publish to TestPyPI using PyPI Trusted Publishing (OIDC).
+# No API tokens, no GitHub Environment. Build is delegated to build-dist.yml;
+# only the publish job holds id-token: write, and the publish step lives here
+# (Trusted Publishing cannot run inside a reusable workflow).
+#
+# The filename `publish-testpypi.yml` is the Trusted Publisher registration key
+# on TestPyPI — do not rename.
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for this TestPyPI publish'
+        required: false
+        default: 'Manual verification'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-dist.yml
+    with:
+      # workflow_dispatch has no release tag, so the version-match check is
+      # intentionally skipped — TestPyPI is for iterative rc/dev verification.
+      run_version_check: false
+      expected_version: ''
+      run_twine_check: true
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+    - name: Download all distributions (per-artifact layout)
+      uses: actions/download-artifact@v4
+      with:
+        pattern: cibw-*
+        path: staging/
+        merge-multiple: false
+
+    - name: Detect duplicate basenames and collect into dist/
+      run: |
+        set -euo pipefail
+        DISTFILES="$RUNNER_TEMP/distfiles.txt"
+        mkdir -p dist
+        find staging -type f \( -name '*.whl' -o -name '*.tar.gz' \) > "$DISTFILES" || true
+        if [ ! -s "$DISTFILES" ]; then
+          echo "::error::No distributions (*.whl / *.tar.gz) found under staging/."
+          exit 1
+        fi
+        dupes=$(while IFS= read -r f; do basename "$f"; done < "$DISTFILES" | sort | uniq -d)
+        if [ -n "$dupes" ]; then
+          echo "::error::Duplicate distribution basenames detected; not publishing:"
+          while IFS= read -r d; do
+            echo "  $d:"
+            while IFS= read -r f; do
+              case "$(basename "$f")" in "$d") echo "    - $f";; esac
+            done < "$DISTFILES"
+          done <<< "$dupes"
+          exit 1
+        fi
+        while IFS= read -r f; do
+          cp "$f" dist/
+        done < "$DISTFILES"
+        echo "📦 Collected $(wc -l < "$DISTFILES" | tr -d ' ') distribution(s):"
+        ls -la dist
+
+    - name: Publish to TestPyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        repository-url: https://test.pypi.org/legacy/
+        packages-dir: dist/

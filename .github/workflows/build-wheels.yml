@@ -1,14 +1,19 @@
 name: Build wheels
 
+# Wheel/sdist validation build for version tags, [wheel build] commits, and
+# manual runs. The release path is owned by publish-pypi.yml, so this workflow
+# no longer triggers on `release:` — that prevents a double build (and any
+# double publish) when a GitHub Release is published.
+#
+# The actual build is delegated to the reusable build-dist.yml so there is a
+# single source of truth for the build procedure.
+
 on:
-  # Build wheels for releases, version tags, manual triggers, or explicit commit-message triggers
   push:
     # Always build on version tags
     tags: [ 'v*' ]
     # Check commit messages on main branches for [wheel build] trigger
     branches: [ master, modernize-python-support ]
-  release:
-    types: [ published ]
   workflow_dispatch:
     inputs:
       build_reason:
@@ -37,11 +42,9 @@ jobs:
         SHOULD_BUILD="false"
         BUILD_REASON=""
 
-        # Always build on tags and releases
-        if [[ "$GITHUB_EVENT_NAME" == "release" ]]; then
-          SHOULD_BUILD="true"
-          BUILD_REASON="Release event"
-        elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+        # Build on version tags, manual runs, or [wheel build] commits.
+        # (The release path is handled by publish-pypi.yml, not here.)
+        if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
           SHOULD_BUILD="true"
           BUILD_REASON="Version tag push"
         elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
@@ -63,144 +66,18 @@ jobs:
         echo "  Should build: $SHOULD_BUILD"
         echo "  Reason: $BUILD_REASON"
 
-  prebuild_sources:
+  build:
     needs: check_build_condition
     if: needs.check_build_condition.outputs.should_build == 'true'
-    uses: ./.github/workflows/test-prebuild.yml
-
-  build_wheels:
-    needs: [check_build_condition, prebuild_sources]
-    if: needs.check_build_condition.outputs.should_build == 'true'
-    name: Build wheels on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-13, macos-latest]
-
-    steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: recursive
-
-    - name: Download pre-built C sources
-      uses: actions/download-artifact@v4
-      with:
-        name: prebuilt-c-sources
-        path: prebuilt-c-sources/
-
-    - name: Deploy pre-built C sources for all Python versions
-      run: |
-        echo "📁 Deploying pre-built C sources for wheel building..."
-
-        # Deploy all version-specific C files to their correct locations
-        for version in 38 39 310 311 312 313 314; do
-          echo "Deploying Python ${version} C sources..."
-          for file in prebuilt-c-sources/*_${version}.c; do
-            if [ -f "$file" ]; then
-              basename=$(basename "$file" "_${version}.c")
-              # Find the corresponding .pyx file to determine target location
-              target_dir=$(find PyMaSC -name "${basename}.pyx" | head -1 | xargs dirname)
-              if [ -n "$target_dir" ]; then
-                cp "$file" "${target_dir}/${basename}_${version}.c"
-                echo "  ✅ Deployed: $file -> ${target_dir}/${basename}_${version}.c"
-              fi
-            fi
-          done
-        done
-
-        echo ""
-        echo "📊 All deployed C sources:"
-        find PyMaSC -name "*_[0-9][0-9].c" -o -name "*_[0-9][0-9][0-9].c" | sort
-
-    - name: Build wheels
-      uses: pypa/cibuildwheel@v2.21.2
-      env:
-        # Build Python 3.8-3.14
-        CIBW_BUILD: cp38-* cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*
-        # Skip 32-bit builds and PyPy
-        CIBW_SKIP: "*-win32 *-manylinux_i686 pp*"
-
-        # Install build dependencies before building (NO Cython - using pre-built C sources)
-        CIBW_BEFORE_BUILD: >
-          pip install setuptools wheel &&
-          pip install numpy &&
-          pip install "pysam>=0.23.2" "pyBigWig>=0.3.18"
-
-        # Build BitArray library before Python build
-        CIBW_BEFORE_BUILD_LINUX: >
-          yum install -y gcc-c++ make bzip2-devel xz-devel zlib-devel curl-devel openssl-devel &&
-          python -c "import sys; print('Python version:', sys.version)" &&
-          pip install setuptools wheel &&
-          if python -c "import sys; sys.exit(0 if sys.version_info[:2] == (3, 9) else 1)"; then pip install 'numpy<2.0'; else pip install numpy; fi &&
-          pip install "pysam>=0.23.2" "pyBigWig>=0.3.18" &&
-          cd external/BitArray && make clean && make CC="gcc -fPIC" libbitarr.a && cd ../..
-
-        CIBW_BEFORE_BUILD_MACOS: >
-          python -c "import sys; print('Python version:', sys.version)" &&
-          pip install setuptools wheel &&
-          if python -c "import sys; sys.exit(0 if sys.version_info[:2] == (3, 9) else 1)"; then pip install 'numpy<2.0'; else pip install numpy; fi &&
-          pip install "pysam>=0.23.2" "pyBigWig>=0.3.18" &&
-          cd external/BitArray && make clean && make CC="gcc -arch x86_64 -arch arm64" libbitarr.a && cd ../..
-
-        # Test requirements
-        CIBW_TEST_REQUIRES: scipy
-
-        # Test command
-        CIBW_TEST_COMMAND: >
-          pymasc --version &&
-          python -c "import PyMaSC; print('PyMaSC import successful')"
-
-        # Environment variables for build (enable versioned C source mode)
-        CIBW_ENVIRONMENT: >
-          BUILD_MODE=versioned
-
-        # Repair wheel settings for different platforms
-        CIBW_REPAIR_WHEEL_COMMAND_LINUX: auditwheel repair -w {dest_dir} {wheel}
-        CIBW_REPAIR_WHEEL_COMMAND_MACOS: delocate-wheel --require-archs {delocate_archs} -w {dest_dir} -v {wheel}
-
-        # Build options
-        CIBW_BUILD_VERBOSITY: 1
-
-    - uses: actions/upload-artifact@v4
-      with:
-        name: cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}
-        path: ./wheelhouse/*.whl
-
-  build_sdist:
-    name: Build source distribution
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: recursive
-
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.11'
-
-    - name: Install build dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install build numpy cython "pysam>=0.23.2" "pyBigWig>=0.3.18"
-
-    - name: Build BitArray library
-      run: |
-        cd external/BitArray
-        make clean
-        make CC="gcc -fPIC" libbitarr.a
-        cd ../..
-
-    - name: Build sdist
-      run: python -m build --sdist
-
-    - uses: actions/upload-artifact@v4
-      with:
-        name: cibw-sdist
-        path: dist/*.tar.gz
+    uses: ./.github/workflows/build-dist.yml
+    with:
+      # Tag/manual builds are validation only; no version-match gate here.
+      run_version_check: false
+      expected_version: ''
+      run_twine_check: true
 
   build_summary:
-    needs: [check_build_condition, build_wheels, build_sdist]
+    needs: [check_build_condition, build]
     runs-on: ubuntu-latest
     if: always() && needs.check_build_condition.outputs.should_build == 'true'
     steps:
@@ -211,12 +88,12 @@ jobs:
         echo "**Build Reason**: ${{ needs.check_build_condition.outputs.build_reason }}"
         echo "**Event**: ${{ github.event_name }}"
         echo "**Ref**: ${{ github.ref }}"
-        echo "**Build Status**: ${{ needs.build_wheels.result }}"
+        echo "**Build Status**: ${{ needs.build.result }}"
         echo ""
-        echo "This optimized workflow only builds wheels when necessary:"
-        echo "- ✅ Tagged releases (v*)"
-        echo "- ✅ GitHub releases"
+        echo "This workflow builds wheels + sdist for validation via build-dist.yml:"
+        echo "- ✅ Tagged pushes (v*)"
         echo "- ✅ Manual triggers (workflow_dispatch)"
         echo "- ✅ Commit messages containing [wheel build]"
         echo ""
-        echo "This saves ~80% of CI resources compared to building on every push."
+        echo "Production publishing is handled separately by publish-pypi.yml on"
+        echo "a published, non-prerelease GitHub Release."

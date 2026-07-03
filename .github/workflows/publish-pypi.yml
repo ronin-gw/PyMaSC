@@ -1,0 +1,95 @@
+name: Publish to PyPI
+
+# Production publish to PyPI using PyPI Trusted Publishing (OIDC).
+# Fires only on a published, non-prerelease GitHub Release. No API tokens,
+# no GitHub Environment. Build is delegated to build-dist.yml (with a
+# version-match gate against the release tag); only the publish job holds
+# id-token: write, and the publish step lives here.
+#
+# The filename `publish-pypi.yml` is the Trusted Publisher registration key
+# on PyPI — do not rename.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Resolve release version
+    if: ${{ github.event.release.prerelease == false }}
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+    - name: Extract version from release tag
+      id: ver
+      env:
+        TAG: ${{ github.event.release.tag_name }}
+      run: |
+        # Strip an optional leading 'v' (v1.0.0 -> 1.0.0).
+        VERSION="${TAG#v}"
+        if [ -z "$VERSION" ]; then
+          echo "::error::Release tag is empty; cannot determine version."
+          exit 1
+        fi
+        echo "Release tag: $TAG -> version: $VERSION"
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: guard
+    if: ${{ github.event.release.prerelease == false }}
+    uses: ./.github/workflows/build-dist.yml
+    with:
+      run_version_check: true
+      expected_version: ${{ needs.guard.outputs.version }}
+      run_twine_check: true
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: build
+    if: ${{ github.event.release.prerelease == false }}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+    - name: Download all distributions (per-artifact layout)
+      uses: actions/download-artifact@v4
+      with:
+        pattern: cibw-*
+        path: staging/
+        merge-multiple: false
+
+    - name: Detect duplicate basenames and collect into dist/
+      run: |
+        set -euo pipefail
+        DISTFILES="$RUNNER_TEMP/distfiles.txt"
+        mkdir -p dist
+        find staging -type f \( -name '*.whl' -o -name '*.tar.gz' \) > "$DISTFILES" || true
+        if [ ! -s "$DISTFILES" ]; then
+          echo "::error::No distributions (*.whl / *.tar.gz) found under staging/."
+          exit 1
+        fi
+        dupes=$(while IFS= read -r f; do basename "$f"; done < "$DISTFILES" | sort | uniq -d)
+        if [ -n "$dupes" ]; then
+          echo "::error::Duplicate distribution basenames detected; not publishing:"
+          while IFS= read -r d; do
+            echo "  $d:"
+            while IFS= read -r f; do
+              case "$(basename "$f")" in "$d") echo "    - $f";; esac
+            done < "$DISTFILES"
+          done <<< "$dupes"
+          exit 1
+        fi
+        while IFS= read -r f; do
+          cp "$f" dist/
+        done < "$DISTFILES"
+        echo "📦 Collected $(wc -l < "$DISTFILES" | tr -d ' ') distribution(s):"
+        ls -la dist
+
+    - name: Publish to PyPI
+      uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        packages-dir: dist/

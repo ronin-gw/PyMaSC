@@ -42,10 +42,10 @@ Prerequisites
 Common commands
 - Recommended parallel build (isolated containers):
   - `make -f Makefile.sources parallel`
-- Sequential build for all versions (3.8–3.13):
+- Sequential build for all versions (3.8–3.14):
   - `make -f Makefile.sources all`
 - Single-version builds:
-  - `make -f Makefile.sources py38 | py39 | py310 | py311 | py312 | py313`
+  - `make -f Makefile.sources py38 | py39 | py310 | py311 | py312 | py313 | py314`
 - Extract/sync C files from existing build containers:
   - `make -f Makefile.sources extract`
 - Dependency/environment checks:
@@ -111,7 +111,7 @@ python -m twine upload --repository testpypi dist/*
 ```
 
 ## Matrix and Configuration
-- Python versions: 3.8–3.13
+- Python versions: 3.8–3.14
 - Linux arches: manylinux x86_64 by default (aarch64 optional via `CIBW_ARCHS_LINUX=aarch64`)
 - macOS: universal2 (x86_64 + arm64)
 - Configuration lives in `pyproject.toml` under `[tool.cibuildwheel]`.

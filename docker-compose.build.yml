@@ -105,3 +105,20 @@ services:
       - PYTHON_MAJOR_MINOR=313
       - CYTHON_VERSION_SUFFIX=_313
       - BUILD_MODE=versioned
+
+  build-py314:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile.build
+      args:
+        PYTHON_VERSION: "3.14"
+    image: pymasc:build-py314
+    container_name: pymasc-build-py314
+    volumes:
+      - .:/workspace:ro  # Mount source as read-only
+    environment:
+      - PYTHON_VERSION=3.14
+      - PYTHON_MAJOR_MINOR=314
+      - CYTHON_VERSION_SUFFIX=_314
+      - BUILD_MODE=versioned

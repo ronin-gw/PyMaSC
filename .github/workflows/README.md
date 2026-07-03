@@ -31,7 +31,7 @@ Trigger:
 Purpose:
 
 - Build PyMaSC from `.pyx` sources on Ubuntu and macOS.
-- Test Python 3.8, 3.9, 3.10, 3.11, 3.12, and 3.13.
+- Test Python 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, and 3.14.
 - Run import tests, unit tests, integration tests, and CLI smoke checks.
 
 Build notes:
@@ -57,7 +57,7 @@ Trigger:
 
 Purpose:
 
-- Generate version-specific C sources for Python 3.8 through 3.13.
+- Generate version-specific C sources for Python 3.8 through 3.14.
 - Build each Python version in a matrix on Ubuntu.
 - Upload per-version C source artifacts.
 - Merge all generated C sources into a single `prebuilt-c-sources` artifact.
@@ -71,6 +71,7 @@ Generated artifact names:
 - `prebuilt-c-sources-py3.11`
 - `prebuilt-c-sources-py3.12`
 - `prebuilt-c-sources-py3.13`
+- `prebuilt-c-sources-py3.14`
 - `prebuilt-c-sources`
 - `build-summary`
 
@@ -107,7 +108,7 @@ Build matrix:
 
 Wheel target:
 
-- CPython 3.8 through 3.13.
+- CPython 3.8 through 3.14.
 - 32-bit Linux, 32-bit Windows, and PyPy are skipped.
 - The workflow matrix does not include a Windows runner.
 

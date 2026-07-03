@@ -2,10 +2,10 @@
 # Docker-based C source generation with parallel builds and dependency tracking
 
 SHELL := /bin/bash
-.PHONY: all clean check help py38 py39 py310 py311 py312 py313 platform-info docker-cleanup extract
+.PHONY: all clean check help py38 py39 py310 py311 py312 py313 py314 platform-info docker-cleanup extract
 
 # Configuration
-PYTHON_VERSIONS := 3.8 3.9 3.10 3.11 3.12 3.13
+PYTHON_VERSIONS := 3.8 3.9 3.10 3.11 3.12 3.13 3.14
 DOCKER_COMPOSE_FILE := docker-compose.build.yml
 
 # Platform detection for ARM64 x86intrin.h issues
@@ -55,6 +55,10 @@ py312:
 py313:
 	@echo "🐍 Building C sources for Python 3.13..."
 	@$(MAKE) -f Makefile.sources docker-build-py313
+
+py314:
+	@echo "🐍 Building C sources for Python 3.14..."
+	@$(MAKE) -f Makefile.sources docker-build-py314
 
 # Main targets
 all: platform-info $(foreach version,$(PYTHON_VERSIONS),py$(subst .,,$(version)))
@@ -161,6 +165,10 @@ docker-build-py312:
 docker-build-py313:
 	@docker-compose -f $(DOCKER_COMPOSE_FILE) up --build build-py313
 	@$(MAKE) -f Makefile.sources rename-version VERSION=3.13
+
+docker-build-py314:
+	@docker-compose -f $(DOCKER_COMPOSE_FILE) up --build build-py314
+	@$(MAKE) -f Makefile.sources rename-version VERSION=3.14
 
 # Rename generated C files with version suffix
 rename-version:
@@ -361,6 +369,7 @@ help:
 	@echo "  make py311             - Build only Python 3.11 sources"
 	@echo "  make py312             - Build only Python 3.12 sources"
 	@echo "  make py313             - Build only Python 3.13 sources"
+	@echo "  make py314             - Build only Python 3.14 sources"
 	@echo ""
 	@echo "Cleaning Commands:"
 	@echo "  make clean              - Complete cleanup (all sources, .so files, build artifacts)"

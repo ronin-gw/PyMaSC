@@ -1,5 +1,8 @@
 # Change Log
 
+## Unreleased
+- Add Python 3.14 support (extends supported range to Python 3.8-3.14).
+
 ## v1.0.0 (2025-08-15)
 Major modernization release focused on Python upgrades, dependency cleanup, and architectural refactoring to improve reliability, portability, and test coverage.
 

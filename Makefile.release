@@ -7,8 +7,8 @@
 # Override as needed, e.g. `make -f Makefile.release RUNPY=python3.11 wheels-all`
 RUNPY ?= python
 
-# Common cibuildwheel matrix (CPython 3.8–3.13)
-CIBW_BUILD_MATRIX = "cp38-* cp39-* cp310-* cp311-* cp312-* cp313-*"
+# Common cibuildwheel matrix (CPython 3.8–3.14)
+CIBW_BUILD_MATRIX = "cp38-* cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*"
 
 # Output directory for release artifacts (sdist and wheels)
 OUTDIR ?= dist

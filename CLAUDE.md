@@ -128,6 +128,7 @@ make -f Makefile.sources py310
 make -f Makefile.sources py311
 make -f Makefile.sources py312
 make -f Makefile.sources py313
+make -f Makefile.sources py314
 
 # Cleanup helpers.
 make -f Makefile.sources clean

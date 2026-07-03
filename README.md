@@ -61,7 +61,7 @@ MaSC algorithm.
 
 Install
 -------
-Python version 3.8 or higher is recommended (Python 3.8-3.13 officially supported).
+Python version 3.8 or higher is recommended (Python 3.8-3.14 officially supported).
 C compiler needs to build C sources (recommend GCC).
 
 ### Install using pip

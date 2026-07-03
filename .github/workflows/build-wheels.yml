@@ -93,7 +93,7 @@ jobs:
         echo "📁 Deploying pre-built C sources for wheel building..."
 
         # Deploy all version-specific C files to their correct locations
-        for version in 38 39 310 311 312 313; do
+        for version in 38 39 310 311 312 313 314; do
           echo "Deploying Python ${version} C sources..."
           for file in prebuilt-c-sources/*_${version}.c; do
             if [ -f "$file" ]; then
@@ -115,8 +115,8 @@ jobs:
     - name: Build wheels
       uses: pypa/cibuildwheel@v2.21.2
       env:
-        # Build Python 3.8-3.13
-        CIBW_BUILD: cp38-* cp39-* cp310-* cp311-* cp312-* cp313-*
+        # Build Python 3.8-3.14
+        CIBW_BUILD: cp38-* cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*
         # Skip 32-bit builds and PyPy
         CIBW_SKIP: "*-win32 *-manylinux_i686 pp*"
 

@@ -58,8 +58,8 @@ jobs:
           fi
         fi
 
-        echo "should_build=$SHOULD_BUILD" >> $GITHUB_OUTPUT
-        echo "build_reason=$BUILD_REASON" >> $GITHUB_OUTPUT
+        echo "should_build=$SHOULD_BUILD" >> "$GITHUB_OUTPUT"
+        echo "build_reason=$BUILD_REASON" >> "$GITHUB_OUTPUT"
         echo "🔍 Build condition check:"
         echo "  Event: $GITHUB_EVENT_NAME"
         echo "  Ref: $GITHUB_REF"

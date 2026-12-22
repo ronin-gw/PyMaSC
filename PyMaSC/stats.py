@@ -218,19 +218,29 @@ class CCContainer:
                 "Please check output plots."
             )
 
-    def calc_FWHM(self, library_len: int) -> Union[int, bool]:
-        """Calculate Full Width at Half Maximum (FWHM) of fragment length peak."""
+    def calc_FWHM(self, library_len: int) -> Optional[int]:
+        """Calculate Full Width at Half Maximum (FWHM) of fragment length peak.
+
+        Returns:
+            The width in bp, or None if it is undefined: no background value, or no
+            peak above the background at ``library_len`` (typically a control sample).
+        """
         assert hasattr(self, 'avr_cc'), "Call calc_avr_cc() before calc_FWHM()."
         assert hasattr(self, 'cc_min'), "Call calc_cc_min() before calc_FWHM()."
 
         if np.isnan(self.cc_min):
-            #
-            return False
+            return None
 
         max_i = library_len - 1
         assert max_i >= 0, max_i  # Original implementation check
-        cc_max = self.avr_cc[max_i - 1]  # Original implementation uses max_i - 1
-        assert cc_max > self.cc_min, (cc_max, self.cc_min)  # Original implementation check
+        # Original implementation uses max_i - 1; do not wrap around to the last shift
+        cc_max = self.avr_cc[max(max_i - 1, 0)]
+        if not cc_max > self.cc_min:
+            logger.warning(
+                "Cross-correlation at {}bp is not above the background. "
+                "Skip the full width at half maximum.".format(library_len)
+            )
+            return None
 
         target = self.cc_min + (cc_max - self.cc_min) / 2
 
@@ -263,7 +273,7 @@ class CCContainer:
 
         if forward_failed and backward_failed:
             logger.error("Failed to calcurate the full width at half maximum.")
-            return False
+            return None
         elif forward_failed:
             logger.warning("Use twice width of the half width at half maximum in the backward side")
             return backward_shift * 2 + 1

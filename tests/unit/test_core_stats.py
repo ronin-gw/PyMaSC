@@ -225,6 +225,37 @@ class TestCCContainer(unittest.TestCase):
         self.assertIsInstance(fwhm, int)
         self.assertGreater(fwhm, 0)
 
+    def _make_container(self, cc):
+        return CCContainer(cc=np.array(cc), output_warnings=False, window_size=1,
+                           min_calc_width=3, read_len=3, filter_mask_len=0)
+
+    def test_cc_container_calc_fwhm_without_peak(self):
+        """A length whose coefficient is not above the background has no FWHM."""
+        container = self._make_container([0.1, 0.2, 0.8, 0.2, 0.1, 0.3, 0.3, 0.3])
+        self.assertIsNone(container.calc_FWHM(6))  # reads index 4: 0.1 < 0.3
+
+        flat = self._make_container([0.3] * 8)
+        self.assertIsNone(flat.calc_FWHM(4))
+
+    def test_cc_container_calc_fwhm_first_shift(self):
+        """A library length of 1 must not read the last coefficient."""
+        container = self._make_container([0.9, 0.2, 0.2, 0.2, 0.1, 0.1, 0.1, 0.1])
+        self.assertIsInstance(container.calc_FWHM(1), int)
+
+    def test_undefined_fwhm_gives_undefined_vsn(self):
+        """NSC and RSC are still calculated, VSN is undefined rather than 0."""
+        result = NCCResult(max_shift=7, read_len=3, genomelen=1000,
+                           forward_sum=100, reverse_sum=100,
+                           forward_read_len_sum=300, reverse_read_len_sum=300,
+                           ccbins=np.zeros(8, dtype=np.int64))
+        result.cc = np.array([0.1, 0.2, 0.8, 0.2, 0.1, 0.3, 0.3, 0.3])
+        config = MockStatConfig(read_length=3, mv_avr_filter_len=1, filter_mask_len=0,
+                                min_calc_width=3, expected_library_length=6)
+        metrics = make_chromosome_stat(result, config).stats.metrics_at_expected_length
+        self.assertIsNone(metrics.fwhm)
+        self.assertIsNone(metrics.vsn)
+        self.assertAlmostEqual(metrics.nsc, 1.0)
+
 
 class TestCorrParams(unittest.TestCase):
     """Test CorrParams data class."""
